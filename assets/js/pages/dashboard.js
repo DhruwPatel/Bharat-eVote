@@ -33,13 +33,21 @@
   if (!user.verified) {
     const banner = document.getElementById("verifyBanner");
     banner.hidden = false;
-    document.getElementById("verifyBtn").addEventListener("click", async () => {
-      try {
-        await DB.verifySelf();
-        UI.toast("Verification completed");
-        setTimeout(() => location.reload(), 500);
-      } catch (e) { UI.toast(e.message, "error"); }
-    });
+    const btn = document.getElementById("verifyBtn");
+    const note = document.getElementById("verifyNote");
+    if (DB.isDemo) {
+      // Demo mode can verify itself; the live backend cannot.
+      btn.hidden = false;
+      btn.addEventListener("click", async () => {
+        try {
+          await DB.verifySelf();
+          UI.toast("Verification completed");
+          setTimeout(() => location.reload(), 500);
+        } catch (e) { UI.toast(e.message, "error"); }
+      });
+    } else {
+      note.hidden = false;
+    }
   }
 
   /* available elections */

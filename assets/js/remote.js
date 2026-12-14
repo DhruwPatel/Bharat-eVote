@@ -74,10 +74,27 @@ window.REMOTE_DB = (function () {
 
     async resetPassword(email) {
       const { error } = await client().auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/login.html"
+        redirectTo: window.location.origin + "/reset-password.html"
       });
       if (error) throw new Error(error.message);
       return "If that address has an account, a reset link is on its way.";
+    },
+
+    // True only when the page was opened from a valid reset link.
+    async hasResetSession() {
+      const { data: { session } } = await client().auth.getSession();
+      return !!session;
+    },
+
+    async setNewPassword(password) {
+      const { data: { session } } = await client().auth.getSession();
+      if (!session) throw new Error("This reset link has expired. Request a new one from the sign-in page.");
+      const { error } = await client().auth.updateUser({ password });
+      if (error) throw new Error(error.message);
+      // The reset link also signs the user in; end that session so the new
+      // password is used on the next sign-in.
+      await client().auth.signOut();
+      profile = null;
     },
 
     async updateProfile(patch) {

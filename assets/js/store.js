@@ -187,6 +187,11 @@ window.DB = (function () {
     localStorage.removeItem(SESSION);
   };
 
+  Local.hasResetSession = async () => false;
+  Local.setNewPassword = async () => {
+    throw new Error("Password reset uses Supabase Authentication. Connect a Supabase project to use it.");
+  };
+
   Local.resetPassword = async (email) => {
     const exists = S.voters.some((v) => v.email.toLowerCase() === String(email).toLowerCase());
     if (!exists) throw new Error("No account found for that email.");
@@ -534,6 +539,8 @@ window.DB = (function () {
     register: async (d) => { me = await api.register(d); return me; },
     logout: async () => { await api.logout(); me = null; },
     resetPassword: (e) => api.resetPassword(e),
+    hasResetSession: () => api.hasResetSession(),
+    setNewPassword: (p) => api.setNewPassword(p),
     updateProfile: async (p) => { me = await api.updateProfile(p); return me; },
     verifySelf: async () => { me = await api.verifySelf(); return me; },
     notifications: () => api.notifications(),

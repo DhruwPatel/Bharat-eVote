@@ -40,8 +40,11 @@
       <div style="flex:1">
         <h4 style="font-size:13.6px;margin-bottom:3px">Eligibility verification pending</h4>
         <p class="small muted">Your account is registered but not yet verified. Verification is a configurable step — your election administrator approves eligibility before a ballot is accepted.</p>
+        <p class="small" id="verifyNote" hidden style="margin-top:8px;color:var(--ink)">
+          <b>Your administrator must approve this account.</b> You do not need to do anything else. You will be able to vote once the approval is done.
+        </p>
       </div>
-      <button class="btn btn-accent btn-sm" id="verifyBtn">Verify now</button>
+      <button class="btn btn-accent btn-sm" id="verifyBtn" hidden>Verify now</button>
     </div>
 
     <!-- STATS -->
