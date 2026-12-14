@@ -484,6 +484,9 @@ declare
   v_rows jsonb;
   v_total integer := 0;
   v_winner jsonb;
+  v_top integer := 0;
+  v_top_count integer := 0;
+  v_tie boolean := false;
 begin
   select * into v_e from public.elections where id = p_election_id;
   if not found then raise exception 'Election not found'; end if;
@@ -524,12 +527,29 @@ begin
         ) base
     ) t;
 
-    select to_jsonb(w) into v_winner from (
-      select name, affiliation, votes, share
-        from jsonb_to_recordset(coalesce(v_rows, '[]'::jsonb))
-             as x(name text, affiliation text, votes int, share numeric)
-       order by votes desc limit 1
-    ) w;
+    -- A winner exists only when at least one ballot was cast and one candidate
+    -- is strictly ahead. With zero ballots every candidate sits at zero, and a
+    -- real tie has two or more candidates on the top count. In both cases
+    -- v_winner stays null and the outcome is left to the administrator.
+    select coalesce(max((el->>'votes')::int), 0) into v_top
+      from jsonb_array_elements(coalesce(v_rows, '[]'::jsonb)) el;
+
+    if v_top > 0 then
+      select count(*) into v_top_count
+        from jsonb_array_elements(coalesce(v_rows, '[]'::jsonb)) el
+       where (el->>'votes')::int = v_top;
+
+      if v_top_count = 1 then
+        select to_jsonb(w) into v_winner from (
+          select name, affiliation, votes, share
+            from jsonb_to_recordset(coalesce(v_rows, '[]'::jsonb))
+                 as x(name text, affiliation text, votes int, share numeric)
+           order by votes desc limit 1
+        ) w;
+      else
+        v_tie := true;
+      end if;
+    end if;
   end if;
 
   return jsonb_build_object(
@@ -545,7 +565,11 @@ begin
                     then least(round((v_total::numeric / v_e.eligible_count) * 100, 1), 100)
                     else 0 end,
     'rows', case when v_visible then coalesce(v_rows, '[]'::jsonb) else null end,
-    'winner', case when v_e.status = 'published' then v_winner else null end
+    'winner', case when v_e.status = 'published' then v_winner else null end,
+    -- tie: two or more candidates share the top count (no winner declared).
+    -- no_votes: a published election where nobody voted (no winner declared).
+    'tie', case when v_e.status = 'published' then v_tie else false end,
+    'no_votes', case when v_e.status = 'published' then v_total = 0 else false end
   );
 end;
 $$;

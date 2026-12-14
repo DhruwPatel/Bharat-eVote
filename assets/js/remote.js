@@ -223,7 +223,15 @@ window.REMOTE_DB = (function () {
           candidateId: r.candidate_id, name: r.name, party: r.affiliation,
           votes: r.votes, share: r.share, color: r.color
         })) : null,
-        winner: data && data.winner ? { name: data.winner.name, party: data.winner.affiliation, votes: data.winner.votes, share: data.winner.share } : null
+        // The RPC returns no winner for zero ballots or a tie; keep the guard
+        // here too so an older database cannot produce a false winner.
+        winner: data && data.winner && !data.tie && data.total_votes > 0
+          ? { name: data.winner.name, party: data.winner.affiliation, votes: data.winner.votes, share: data.winner.share }
+          : null,
+        tie: !!(data && data.tie),
+        // total_votes is enough to know nobody voted, even if an older database
+        // does not send no_votes yet (the SQL is re-run to upgrade it).
+        noVotes: !!(data && (data.no_votes || data.total_votes === 0))
       };
     },
 

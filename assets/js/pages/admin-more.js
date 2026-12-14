@@ -102,7 +102,7 @@
               <div class="result-stat"><span>Eligible voters</span><b>${UI.num(r.totalEligible)}</b></div>
               <div class="result-stat"><span>Votes cast</span><b>${UI.num(r.totalVotes)}</b></div>
               <div class="result-stat"><span>Turnout</span><b>${r.turnout}<small>%</small></b></div>
-              <div class="result-stat"><span>${r.published ? "Winner" : "Status"}</span><b style="font-size:${r.published && r.winner ? "15px" : "22px"}">${r.published ? esc(r.winner ? r.winner.name : "Tie") : "Unpublished"}</b></div>
+              <div class="result-stat"><span>${r.published ? "Winner" : "Status"}</span><b style="font-size:${r.published && r.winner ? "15px" : "22px"}">${r.published ? esc(r.winner ? r.winner.name : r.tie ? "Tie" : "No votes") : "Unpublished"}</b></div>
             </div>
             ${!r.rows ? `<div class="locked-note mt-24"><i data-lucide="lock" class="icon"></i>
               <div><b>Results are sealed while voting is open.</b> Close the election to review candidate-wise totals, then publish them.</div></div>` : `
@@ -112,7 +112,7 @@
                   <tbody>${r.rows.map((c, i) => `<tr>
                     <td class="muted">${i + 1}</td>
                     <td><div class="cell-user"><span class="avatar avatar-sm" style="background:${c.color || "#33507a"}">${UI.initials(c.name)}</span>
-                      <div><div class="name">${esc(c.name)}</div>${i === 0 && r.published ? `<div class="small" style="color:var(--green-600);font-weight:600">Winner</div>` : ""}</div></div></td>
+                      <div><div class="name">${esc(c.name)}</div>${i === 0 && r.winner ? `<div class="small" style="color:var(--green-600);font-weight:600">Winner</div>` : ""}</div></div></td>
                     <td class="muted">${esc(c.party)}</td>
                     <td class="num">${UI.num(c.votes)}</td>
                     <td class="num">${c.share}%</td>

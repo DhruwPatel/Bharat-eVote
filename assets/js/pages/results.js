@@ -72,7 +72,10 @@
       </div>` : ""}
 
       ${published && !r.winner && r.tie ? `<div class="locked-note mt-16"><i data-lucide="scale" class="icon"></i>
-        <div><b>Result tied.</b> The top two candidates received an equal number of votes. The administrator should review the outcome before announcing a winner.</div></div>` : ""}
+        <div><b>Result tied.</b> Two or more candidates received an equal number of votes, so no winner is declared. The administrator decides the next step.</div></div>` : ""}
+
+      ${published && !r.winner && r.noVotes ? `<div class="locked-note mt-16"><i data-lucide="info" class="icon"></i>
+        <div><b>No votes were cast.</b> No candidate can be declared the winner. The administrator decides the next step, for example a new vote.</div></div>` : ""}
 
       <div class="result-stats mt-16">
         <div class="result-stat"><span>${UI.esc(window.t("results.totalEligible"))}</span><b>${UI.num(r.totalEligible)}</b></div>
